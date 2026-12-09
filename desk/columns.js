@@ -1,4 +1,4 @@
-import { columnAccess, volumeAccess, accessCounts } from '../reading/access.js';
+import { columnAccess, volumeAccess, accessCounts, pairAccess } from '../reading/access.js';
 import { chooseReading } from '../reading/navigation.js';
 import { byId, el, button, setButton } from './elements.js';
 
@@ -55,6 +55,14 @@ export class ColumnIndex {
       });
       pocket.dataset.action = 'pocket';
       row.append(label, open, pocket);
+      if (column.pair) {
+        const pair = button('Read pair', () => {
+          this.read({ kind: 'pair', pair: column.pair });
+        });
+        pair.dataset.action = 'pair';
+        pair.dataset.pair = column.pair;
+        row.append(pair);
+      }
       this.index.append(row);
       this.rows.set(column.id, { row, state, open });
     }
@@ -68,6 +76,7 @@ export class ColumnIndex {
       counts.full + ' ready',
       counts.digest + ' digest only',
     ].join(' · ');
+    const pairState = new Map();
     for (const column of book.columns.values()) {
       const row = this.rows.get(column.id);
       const access = columnAccess(book, column.id);
@@ -75,6 +84,18 @@ export class ColumnIndex {
       row.state.textContent = stateLabel(column, access);
       row.open.textContent = access.label;
       setButton(row.open, Boolean(access.tier || column.receipt), access.reason);
+      if (!column.pair) {
+        continue;
+      }
+      let pair = pairState.get(column.pair);
+      if (!pair) {
+        pair = pairAccess(book, column.pair);
+        pairState.set(column.pair, pair);
+      }
+      const pairButton = row.row.querySelector('[data-action="pair"]');
+      pairButton.textContent = pair.label;
+      setButton(pairButton, Boolean(pair.tier), pair.reason);
+      pairButton.dataset.tier = pair.tier ?? 'waiting';
     }
     const next = chooseReading(book, history, { kind: 'continue' });
     setButton(this.next, Boolean(next.route), next.reason);

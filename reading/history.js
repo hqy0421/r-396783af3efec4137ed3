@@ -1,5 +1,5 @@
 const storageKey = 'streamfirst.visits.1';
-const tiers = new Set(['full', 'digest', 'volume']);
+const tiers = new Set(['full', 'digest', 'volume', 'pair']);
 
 function validVisit(visit) {
   if (!visit || typeof visit.edition !== 'string' ||
@@ -9,7 +9,7 @@ function validVisit(visit) {
   if (!Number.isFinite(visit.at) || visit.at < 0 || visit.at > 8640000000000000) {
     return false;
   }
-  if (visit.tier === 'volume') {
+  if (visit.tier === 'volume' || visit.tier === 'pair') {
     return visit.column === null;
   }
   return typeof visit.column === 'string';

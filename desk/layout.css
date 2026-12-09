@@ -63,6 +63,10 @@ button:disabled { opacity: .55; cursor: default; }
 .index-label { display: flex; gap: .5rem; align-items: baseline; }
 .index-label span { color: #55695d; font-size: .83rem; }
 .index-row button { font-size: .8rem; margin: .35rem .35rem 0 0; padding: .23rem .5rem; }
+.index-row [data-action="pair"] { border-color: #146754; color: #146754; }
+.index-row [data-action="pair"]:disabled { border-color: #9daaa3; color: inherit; }
+#reader[data-tier="pair"] #reader-body article { border-top: 2px solid #146754; margin-top: 1rem; padding-top: .5rem; }
+#reader[data-tier="pair"] #reader-body article:first-child { border-top: none; margin-top: 0; }
 .actions { margin-top: .8rem; }
 details { border-top: 1px solid #afb8ad; padding: .85rem 0; }
 summary { font-weight: 600; cursor: pointer; }

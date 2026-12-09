@@ -1,11 +1,13 @@
-import { columnAccess, volumeAccess } from './access.js';
+import { columnAccess, volumeAccess, pairAccess } from './access.js';
 
-function destination(book, column, tier) {
+function destination(book, column, tier, pair = null, detail = null) {
   return {
     run: book.run.id,
     edition: book.edition.id,
     column,
+    pair,
     tier,
+    detail,
   };
 }
 
@@ -37,6 +39,15 @@ export function chooseReading(book, history, intent) {
       reason: waiting
         ? 'Unread columns have not reached the reading window'
         : 'This edition has no unread columns',
+    };
+  }
+  if (intent.kind === 'pair') {
+    const access = pairAccess(book, intent.pair);
+    return {
+      route: access.tier
+        ? destination(book, null, 'pair', intent.pair, access.tier)
+        : null,
+      reason: access.reason,
     };
   }
   const column = book.column(intent.column);
@@ -87,8 +98,22 @@ export class ReaderNavigation {
       if (generation !== this.generation) {
         return null;
       }
-      if (content.edition !== route.edition || content.tier !== route.tier ||
-          (route.column && content.sections[0]?.id !== route.column)) {
+      if (content.edition !== route.edition || content.tier !== route.tier) {
+        throw new Error('Reading response does not match the request');
+      }
+      if (route.pair) {
+        if (content.detail !== route.detail) {
+          throw new Error('Reading response does not match the paired detail');
+        }
+        const expected = book.edition.cards
+          .filter(card => card.pair === route.pair)
+          .map(card => card.id);
+        const ids = content.sections.map(section => section.id);
+        if (ids.length !== expected.length ||
+            ids.some((id, index) => id !== expected[index])) {
+          throw new Error('Reading response does not match the paired columns');
+        }
+      } else if (route.column && content.sections[0]?.id !== route.column) {
         throw new Error('Reading response does not match the request');
       }
       this.current = { route, content };

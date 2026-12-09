@@ -62,11 +62,21 @@ async function route(request, response, catalog, shelf) {
     if (!allow(request, response, ['GET'])) {
       return;
     }
-    const reading = materializeReading(catalog, {
+    const tier = input(params, 'tier');
+    const readingRequest = {
       edition: input(params, 'edition'),
-      tier: input(params, 'tier'),
+      tier,
       column: params.get('column'),
-    });
+    };
+    if (tier === 'pair') {
+      readingRequest.pair = input(params, 'pair');
+      const detail = params.has('detail') ? input(params, 'detail') : 'full';
+      if (!['full', 'digest'].includes(detail)) {
+        throw new TypeError('Pair detail must be full or digest');
+      }
+      readingRequest.detailTier = detail;
+    }
+    const reading = materializeReading(catalog, readingRequest);
     json(response, 200, reading);
     return;
   }

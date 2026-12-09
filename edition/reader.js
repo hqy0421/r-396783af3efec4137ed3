@@ -36,6 +36,22 @@ export function materializeReading(catalog, request) {
       sections,
     };
   }
+  if (request.tier === 'pair') {
+    if (!request.pair) {
+      throw new TypeError('Expected one pair');
+    }
+    const detail = request.detailTier ?? 'full';
+    if (!['full', 'digest'].includes(detail)) {
+      throw new TypeError('Pair detail must be full or digest');
+    }
+    const cards = catalog.pair(request.edition, request.pair);
+    return {
+      ...base,
+      detail,
+      title: cards.map(card => card.title).join(' · ') + ' · Paired reading',
+      sections: cards.map(card => readingSection(card, detail)),
+    };
+  }
   if (!['full', 'digest'].includes(request.tier)) {
     throw new RangeError('Unknown reading tier');
   }

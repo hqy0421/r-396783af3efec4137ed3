@@ -15,6 +15,14 @@ function identifier(value, field) {
   return text;
 }
 
+function pairIdentifier(value, field) {
+  const text = String(value).trim();
+  if (!/^[a-z][a-z0-9_-]{0,39}$/.test(text)) {
+    throw new RangeError('Invalid identifier for ' + field);
+  }
+  return text;
+}
+
 function sequence(value, field) {
   if (!Array.isArray(value) || !value.length) {
     throw new TypeError('Expected a nonempty list for ' + field);
@@ -46,6 +54,7 @@ function normalizeCard(card) {
   const id = identifier(card.id, 'column');
   const body = paragraphs(card.body, id + '.body');
   const notes = paragraphs(card.notes, id + '.notes');
+  const pair = card.pair == null ? null : pairIdentifier(card.pair, id + '.pair');
   return {
     id,
     title: requiredText(card.title, 'title'),
@@ -53,6 +62,7 @@ function normalizeCard(card) {
     abstract: requiredText(card.abstract, 'abstract'),
     digest: requiredText(card.digest, 'digest'),
     required: card.required,
+    pair,
     body,
     notes,
   };
@@ -63,6 +73,23 @@ function normalizeEdition(record) {
   uniqueById(cards, 'card');
   if (!cards.some(card => card.required)) {
     throw new Error('An edition needs at least one required column');
+  }
+  const pairs = new Map();
+  for (const card of cards) {
+    if (card.pair === null) {
+      continue;
+    }
+    const members = pairs.get(card.pair);
+    if (members) {
+      members.push(card.id);
+    } else {
+      pairs.set(card.pair, [card.id]);
+    }
+  }
+  for (const [pair, members] of pairs) {
+    if (members.length !== 2) {
+      throw new Error('Pair ' + pair + ' must contain exactly two columns');
+    }
   }
   return {
     id: identifier(record.id, 'edition'),
@@ -81,6 +108,7 @@ export function cardIndex(card) {
     eyebrow: card.eyebrow,
     digest: card.digest,
     required: card.required,
+    pair: card.pair,
   };
 }
 
@@ -128,6 +156,15 @@ export class EditionCatalog {
       throw new RangeError('Unknown column ' + id);
     }
     return card;
+  }
+
+  pair(editionId, pairId) {
+    const edition = this.get(editionId);
+    const cards = edition.cards.filter(card => card.pair === pairId);
+    if (cards.length !== 2) {
+      throw new RangeError('Unknown pair ' + pairId);
+    }
+    return cards;
   }
 }
 

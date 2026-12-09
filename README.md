@@ -28,7 +28,7 @@ The unit and HTTP tests use Node's test runner. The Chromium test runs the deliv
 - `transport/main.js` listens on `127.0.0.1`. Set `PORT` to change the default.
 - `POST /api/runs?edition=tidal&profile=narrow` reserves a single-use dispatch and returns the catalogue, stream URL and write journal URL.
 - `GET /api/stream/<id>` sends framed HTML. `GET /api/journal/<id>` returns the local sender's offsets and outcome.
-- `GET /api/read?edition=tidal&tier=digest&column=pier` returns the materialized reading. The desk chooses the route from the current dispatch, exposure and visit history.
+- `GET /api/read?edition=tidal&tier=digest&column=pier` returns the materialized reading. The desk chooses the route from the current dispatch, exposure and visit history. Add `tier=pair&pair=<id>&detail=full|digest` to open a declared column pair together: the pair only reaches full detail when both columns have entered the window, so a single complete column can never stand in for the pair. If the dispatch ends first, the same pair route returns a digest of both members rather than one column's full text.
 - `desk/app.js` starts the browser application. `desk/session.js` owns each delivery, `intake/receiver.js` reads it, and `reading/navigation.js` selects the next reading route.
 
 A resource entry measures the network request and IntersectionObserver measures geometry in the page. The sender and browser use separate clocks. Match their byte ranges to reconcile writes with reads. Chromium controls how writes combine into reads, so live timings and per-read byte counts may vary between runs.

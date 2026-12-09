@@ -7,7 +7,7 @@ import { HtmlFramer } from '../intake/framer.js';
 import { DispatchProtocol } from '../intake/protocol.js';
 import { DispatchBook } from '../reading/book.js';
 import { chooseReading, ReaderNavigation } from '../reading/navigation.js';
-import { columnAccess, volumeAccess } from '../reading/access.js';
+import { columnAccess, volumeAccess, pairAccess } from '../reading/access.js';
 import { ReadingHistory } from '../reading/history.js';
 import { DeliveryTrace } from '../observe/trace.js';
 import { deliverySummary, matchWrites } from '../observe/analysis.js';
@@ -184,4 +184,151 @@ test('comparison only admits completed peer runs from the same edition', () => {
   peer.finish({ state: 'partial' });
   assert.equal(archive.compare(run.id, peer.snapshot(), catalogue).after, 'narrow');
   assert.equal(archive.candidates({ ...peer.snapshot(), edition: 'ridge' }).length, 0);
+});
+
+const ridgeCatalogue = catalog.describe('ridge');
+const ridgeRun = { id: 'ridge-run', edition: 'ridge', profile: 'narrow' };
+
+function ridgeBook() {
+  const book = new DispatchBook(ridgeRun, ridgeCatalogue);
+  book.start();
+  return book;
+}
+
+function arriveRidge(book, column) {
+  book.arrive({ kind: 'column', column, ordinal: 1, start: 0, end: 100 }, 5);
+}
+
+test('the catalogue declares pairs of exactly two columns in card order', () => {
+  assert.deepEqual(
+    ridgeCatalogue.cards.map(card => [card.id, card.pair]),
+    [['crossing', 'approach'], ['shelf', 'approach'], ['summit', 'bearing'], ['ledger', 'bearing']],
+  );
+  assert.deepEqual(catalog.pair('ridge', 'approach').map(card => card.id), ['crossing', 'shelf']);
+  assert.deepEqual(catalog.pair('ridge', 'bearing').map(card => card.id), ['summit', 'ledger']);
+  assert.throws(() => catalog.pair('tidal', 'approach'), RangeError);
+  assert.throws(() => catalog.pair('ridge', 'missing'), RangeError);
+  assert.deepEqual(catalog.describe('tidal').cards.map(card => card.pair), [null, null, null, null]);
+});
+
+test('a pair needs both columns in the window and never lends one full text', () => {
+  const book = ridgeBook();
+  assert.equal(pairAccess(book, 'approach').tier, null);
+  arriveRidge(book, 'crossing');
+  book.expose('crossing', true, 10);
+  // The first member is fully readable on its own, but the pair is not yet complete.
+  assert.equal(columnAccess(book, 'crossing').tier, 'full');
+  const oneSided = pairAccess(book, 'approach');
+  assert.equal(oneSided.tier, null);
+  assert.deepEqual(oneSided.columns, ['crossing', 'shelf']);
+  // Even with both members present, the pair stays closed until the second is seen.
+  arriveRidge(book, 'shelf');
+  assert.equal(pairAccess(book, 'approach').tier, null);
+  book.expose('shelf', true, 20);
+  const complete = pairAccess(book, 'approach');
+  assert.equal(complete.tier, 'full');
+  assert.deepEqual(complete.columns, ['crossing', 'shelf']);
+});
+
+test('an interrupted pair falls back to a digest of both columns, not one full text', () => {
+  const book = ridgeBook();
+  arriveRidge(book, 'summit');
+  book.expose('summit', true, 10);
+  // ledger never arrives; while the stream is open the pair simply waits.
+  assert.equal(pairAccess(book, 'bearing').tier, null);
+  book.finish({ state: 'partial', reason: 'cut mid card' });
+  const fallback = pairAccess(book, 'bearing');
+  assert.equal(fallback.tier, 'digest');
+  assert.deepEqual(fallback.columns, ['summit', 'ledger']);
+  const decision = chooseReading(book, new ReadingHistory(null), { kind: 'pair', pair: 'bearing' });
+  assert.equal(decision.route.tier, 'pair');
+  assert.equal(decision.route.detail, 'digest');
+  assert.equal(decision.route.column, null);
+});
+
+test('paired reading materializes both members at the chosen detail tier', () => {
+  const full = materializeReading(catalog, {
+    edition: 'ridge', tier: 'pair', pair: 'approach', detailTier: 'full',
+  });
+  assert.equal(full.tier, 'pair');
+  assert.equal(full.detail, 'full');
+  assert.deepEqual(full.sections.map(section => section.id), ['crossing', 'shelf']);
+  assert.equal(full.sections[0].paragraphs.length, 3);
+  const digest = materializeReading(catalog, {
+    edition: 'ridge', tier: 'pair', pair: 'bearing', detailTier: 'digest',
+  });
+  assert.equal(digest.detail, 'digest');
+  assert.deepEqual(digest.sections.map(section => section.id), ['summit', 'ledger']);
+  assert.deepEqual(digest.sections.map(section => section.paragraphs.length), [1, 1]);
+  assert.deepEqual(digest.sections.map(section => section.notes.length), [0, 0]);
+  assert.throws(() => materializeReading(catalog, {
+    edition: 'ridge', tier: 'pair', detailTier: 'full',
+  }), /Expected one pair/);
+  assert.throws(() => materializeReading(catalog, {
+    edition: 'ridge', tier: 'pair', pair: 'approach', detailTier: 'bogus',
+  }), /full or digest/);
+});
+
+test('paired navigation opens the real two columns and rejects mismatched responses', async () => {
+  const book = ridgeBook();
+  arriveRidge(book, 'crossing');
+  arriveRidge(book, 'shelf');
+  book.expose('crossing', true, 10);
+  book.expose('shelf', true, 20);
+  const history = new ReadingHistory(null);
+  const routes = [];
+  const client = {
+    async reading(route) {
+      routes.push(route);
+      return materializeReading(catalog, {
+        edition: route.edition,
+        tier: route.tier,
+        column: route.column,
+        pair: route.pair,
+        detailTier: route.detail,
+      });
+    },
+  };
+  const navigation = new ReaderNavigation(client, history);
+  const opened = await navigation.open(book, { kind: 'pair', pair: 'approach' });
+  assert.equal(opened.content.tier, 'pair');
+  assert.equal(opened.content.detail, 'full');
+  assert.deepEqual(opened.content.sections.map(section => section.id), ['crossing', 'shelf']);
+  assert.deepEqual(routes[0], {
+    run: ridgeRun.id, edition: 'ridge', column: null, pair: 'approach', tier: 'pair', detail: 'full',
+  });
+  assert.deepEqual(history.forEdition('ridge').map(visit => [visit.tier, visit.column]), [['pair', null]]);
+
+  const wrongMembers = new ReaderNavigation({
+    async reading(route) {
+      const content = await client.reading(route);
+      content.sections = [content.sections[0]];
+      return content;
+    },
+  }, new ReadingHistory(null));
+  await assert.rejects(
+    () => wrongMembers.open(book, { kind: 'pair', pair: 'approach' }),
+    /paired columns/,
+  );
+  const wrongDetail = new ReaderNavigation({
+    async reading(route) {
+      const content = await client.reading(route);
+      content.detail = 'digest';
+      return content;
+    },
+  }, new ReadingHistory(null));
+  await assert.rejects(
+    () => wrongDetail.open(book, { kind: 'pair', pair: 'approach' }),
+    /paired detail/,
+  );
+});
+
+test('a pair cannot be read before dispatch state makes a tier available', () => {
+  const book = ridgeBook();
+  arriveRidge(book, 'crossing');
+  arriveRidge(book, 'shelf');
+  // Received but never scrolled into the reading window, and stream still open.
+  assert.equal(chooseReading(book, new ReadingHistory(null), {
+    kind: 'pair', pair: 'approach',
+  }).route, null);
 });

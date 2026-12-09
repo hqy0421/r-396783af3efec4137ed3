@@ -4,6 +4,7 @@ const tierNames = {
   digest: 'Pocket digest',
   full: 'Column reading',
   volume: 'Collected edition',
+  pair: 'Paired column reading',
 };
 
 function renderSection(section, heading) {
@@ -43,9 +44,13 @@ export class ReaderDialog {
   show(content) {
     this.title.textContent = content.title;
     this.dialog.dataset.tier = content.tier;
-    this.tier.textContent = tierNames[content.tier] + ' · ' + content.date;
+    const name = tierNames[content.tier];
+    const detail = content.tier === 'pair' && content.detail === 'digest'
+      ? ' · paired digest'
+      : '';
+    this.tier.textContent = name + detail + ' · ' + content.date;
     const sections = content.sections.map(section => {
-      return renderSection(section, content.tier === 'volume');
+      return renderSection(section, content.tier === 'volume' || content.tier === 'pair');
     });
     this.body.replaceChildren(...sections);
     if (!this.dialog.open) {
@@ -82,10 +87,17 @@ export class HistoryPanel {
       return;
     }
     const rows = [...visits].reverse().map(visit => {
-      const column = book.columns.get(visit.column);
+      let name;
+      if (visit.column === null) {
+        name = visit.tier === 'pair'
+          ? 'Paired column reading'
+          : book.edition.title;
+      } else {
+        name = book.columns.get(visit.column)?.title ?? book.edition.title;
+      }
       return [
         this.clock.format(visit.at),
-        column?.title ?? book.edition.title,
+        name,
         tierNames[visit.tier],
         visit.run.slice(0, 8),
       ];

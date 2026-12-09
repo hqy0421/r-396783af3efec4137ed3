@@ -82,6 +82,7 @@
         "eyebrow": "01 / Approach",
         "abstract": "The narrow saddle marks the transition between the slopes.",
         "digest": "Enter the saddle by its southern path.",
+        "pair": "approach",
         "body": [
           "From the first cairn the ridge falls away on both sides. Grey slate replaces the red gravel seen lower down.",
           "A band of pale stone crosses the track just before the shelter."
@@ -97,6 +98,7 @@
         "eyebrow": "02 / Section",
         "abstract": "The shelf exposes three layers in one continuous face.",
         "digest": "The marked shelf is visible beyond the shelter.",
+        "pair": "approach",
         "body": [
           "The lower layer breaks into plates while the middle bed forms rounder blocks.",
           "A dark seam between them traces the same elevation across the slope."
@@ -112,6 +114,7 @@
         "eyebrow": "03 / Bearing",
         "abstract": "A short traverse connects the shelf to the summit vane.",
         "digest": "Read the vane from the inset brass point.",
+        "pair": "bearing",
         "body": [
           "The old observing post aligns with the centre of the eastern notch. The skyline dips towards the lake."
         ],
@@ -126,6 +129,7 @@
         "eyebrow": "04 / Appendix",
         "abstract": "A return path follows the grassy spur.",
         "digest": "Leave the last cairn to your left.",
+        "pair": "bearing",
         "body": [
           "The path rejoins the first station beside the stone enclosure."
         ],

@@ -28,6 +28,42 @@ export function columnAccess(book, id) {
   };
 }
 
+export function pairAccess(book, pairId) {
+  const members = book.edition.cards
+    .filter(card => card.pair === pairId)
+    .map(card => book.column(card.id));
+  if (members.length !== 2) {
+    throw new RangeError('Pair is outside this edition');
+  }
+  const complete = members.every(column => column.firstVisible !== null);
+  if (complete) {
+    return {
+      tier: 'full',
+      label: 'Read pair',
+      reason: 'Both paired columns entered the reading window',
+      columns: members.map(column => column.id),
+    };
+  }
+  const labels = members.map(column => column.title).join(' and ');
+  if (book.isTerminal()) {
+    return {
+      tier: 'digest',
+      label: 'Read pair digest',
+      reason: 'Dispatch closed before both paired columns arrived: ' + labels,
+      columns: members.map(column => column.id),
+    };
+  }
+  const unseen = members
+    .filter(column => column.firstVisible === null)
+    .map(column => column.title);
+  return {
+    tier: null,
+    label: 'Read pair',
+    reason: 'Waiting for the paired columns to enter the window: ' + unseen.join(', '),
+    columns: members.map(column => column.id),
+  };
+}
+
 export function volumeAccess(book) {
   const missing = [];
   const unseen = [];

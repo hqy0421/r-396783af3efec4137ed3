@@ -31,6 +31,36 @@ test('the installed desk and API are available on loopback', async t => {
   assert.equal((await reading.json()).sections[0].id, 'crossing');
 });
 
+test('paired reading returns both columns together at full or digest detail', async t => {
+  const url = await local(t);
+  const full = await fetch(url('/api/read?edition=ridge&tier=pair&pair=approach&detail=full'));
+  assert.equal(full.status, 200);
+  const fullBody = await full.json();
+  assert.equal(fullBody.tier, 'pair');
+  assert.equal(fullBody.detail, 'full');
+  assert.deepEqual(fullBody.sections.map(section => section.id), ['crossing', 'shelf']);
+  assert.equal(fullBody.sections[0].paragraphs.length, 3);
+
+  const digest = await fetch(url('/api/read?edition=ridge&tier=pair&pair=bearing&detail=digest'));
+  const digestBody = await digest.json();
+  assert.equal(digestBody.detail, 'digest');
+  assert.deepEqual(digestBody.sections.map(section => section.id), ['summit', 'ledger']);
+  assert.deepEqual(digestBody.sections.map(section => section.paragraphs.length), [1, 1]);
+
+  const defaultDetail = await fetch(url('/api/read?edition=ridge&tier=pair&pair=approach'));
+  assert.equal((await defaultDetail.json()).detail, 'full');
+});
+
+test('paired reading rejects unknown pairs, editions and invalid detail', async t => {
+  const url = await local(t);
+  assert.equal((await fetch(url('/api/read?edition=ridge&tier=pair&pair=unknown&detail=full'))).status, 404);
+  assert.equal((await fetch(url('/api/read?edition=tidal&tier=pair&pair=approach&detail=full'))).status, 404);
+  const badDetail = await fetch(url('/api/read?edition=ridge&tier=pair&pair=approach&detail=bogus'));
+  assert.equal(badDetail.status, 400);
+  const missingPair = await fetch(url('/api/read?edition=ridge&tier=pair&detail=full'));
+  assert.equal(missingPair.status, 400);
+});
+
 test('a progressive dispatch is single-use and strictly accounts writes', async t => {
   const url = await local(t);
   const run = await reserve(url, 'bundle');
