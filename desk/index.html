@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/desk/layout.css">
+<title>StreamFirst · Dispatch desk</title>
+</head>
+<body>
+<header class="mast"><b>StreamFirst</b><span>Field editions</span></header>
+<main>
+<h1>Dispatch desk</h1>
+<form id="controls" class="controls">
+<label>Field edition<select id="edition" required></select></label>
+<label>Delivery profile<select id="profile" required></select></label>
+<button id="start" class="primary" disabled>Receive edition</button>
+<button id="stop" type="button" disabled>Stop delivery</button>
+</form>
+<p id="profile-note"></p>
+<p role="alert" id="notice" hidden></p>
+<div class="spread">
+<section>
+<h2 id="publication">Reading window</h2>
+<div id="window" tabindex="0" aria-label="Scrollable dispatch pages"><p class="empty">Choose a field edition and receive its dispatch.</p></div>
+</section>
+<section>
+<h2>Column index</h2>
+<p id="status" role="status">Awaiting dispatch</p>
+<div id="index"></div>
+<div class="actions">
+<button id="next" disabled>Continue reading</button>
+<button id="volume" disabled>Read collected edition</button>
+</div>
+<p id="volume-note"></p>
+</section>
+</div>
+<details id="diagnostics">
+<summary>Delivery measurements</summary>
+<div id="measurements"></div>
+</details>
+<details id="history-panel">
+<summary>Reading history</summary>
+<div id="history"></div>
+<button id="forget" disabled>Clear visits for this edition</button>
+</details>
+</main>
+<dialog id="reader" aria-labelledby="reader-title">
+<header><span id="reader-tier"></span><button id="return" autofocus>Return to desk</button></header>
+<h2 id="reader-title"></h2>
+<div id="reader-body"></div>
+</dialog>
+<script type="module" src="/desk/app.js"></script>
+</body>
+</html>

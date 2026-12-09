@@ -1,0 +1,139 @@
+[
+  {
+    "id": "tidal",
+    "title": "Tidal crossing",
+    "series": "Estuary notes",
+    "description": "A walking dispatch from the crossing to the upper salt meadow.",
+    "date": "2026-12-08",
+    "cards": [
+      {
+        "id": "crossing",
+        "title": "Crossing log",
+        "eyebrow": "01 / Channel",
+        "abstract": "The west footbridge opens after the first inspection.",
+        "digest": "Use the west landing for today’s crossing.",
+        "body": [
+          "At low water the pale marker is visible from both banks. Look along the outer rail for a second sightline to the inlet.",
+          "A small timber scale beside the landing shows how far the tide has climbed since the morning round."
+        ],
+        "notes": [
+          "Survey reference · W-18",
+          "Reading point · west landing"
+        ],
+        "required": true
+      },
+      {
+        "id": "meadow",
+        "title": "Salt meadow",
+        "eyebrow": "02 / Transect",
+        "abstract": "A raised boardwalk follows the upper edge of the tidal grass.",
+        "digest": "The upper boardwalk is the continuous dry route.",
+        "body": [
+          "Fresh stems bend seaward at the edge of the channel. The old line of shells sits just below the decking.",
+          "Take the long turn at the willow to see both terraces from the same height."
+        ],
+        "notes": [
+          "Transect · M4",
+          "Observation · shell line"
+        ],
+        "required": true
+      },
+      {
+        "id": "pier",
+        "title": "Pier notebook",
+        "eyebrow": "03 / Soundings",
+        "abstract": "Two soundings bracket the ferry pier.",
+        "digest": "Read the pier scale from the sheltered side.",
+        "body": [
+          "Paint marks on the lower piles belong to different survey seasons. The round brass disc is the common reference.",
+          "The inner corner gives a steadier reading as the evening breeze moves up the estuary."
+        ],
+        "notes": [
+          "Datum · brass disc"
+        ],
+        "required": true
+      },
+      {
+        "id": "ledger",
+        "title": "Pocket ledger",
+        "eyebrow": "04 / Appendix",
+        "abstract": "The field ledger records distances between the stops.",
+        "digest": "Keep the landing and meadow entries together.",
+        "body": [
+          "The return walk measured 1.8 km. A pencilled arrow records the direction used for the transect."
+        ],
+        "notes": [
+          "Notebook · leaf 21"
+        ],
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "ridge",
+    "title": "Ridge traverse",
+    "series": "Mountain notes",
+    "description": "A paired set of viewpoints along the observatory ridge.",
+    "date": "2026-12-08",
+    "cards": [
+      {
+        "id": "crossing",
+        "title": "Saddle crossing",
+        "eyebrow": "01 / Approach",
+        "abstract": "The narrow saddle marks the transition between the slopes.",
+        "digest": "Enter the saddle by its southern path.",
+        "body": [
+          "From the first cairn the ridge falls away on both sides. Grey slate replaces the red gravel seen lower down.",
+          "A band of pale stone crosses the track just before the shelter."
+        ],
+        "notes": [
+          "Station · R1"
+        ],
+        "required": true
+      },
+      {
+        "id": "shelf",
+        "title": "Western shelf",
+        "eyebrow": "02 / Section",
+        "abstract": "The shelf exposes three layers in one continuous face.",
+        "digest": "The marked shelf is visible beyond the shelter.",
+        "body": [
+          "The lower layer breaks into plates while the middle bed forms rounder blocks.",
+          "A dark seam between them traces the same elevation across the slope."
+        ],
+        "notes": [
+          "Section · W3"
+        ],
+        "required": true
+      },
+      {
+        "id": "summit",
+        "title": "Summit sightline",
+        "eyebrow": "03 / Bearing",
+        "abstract": "A short traverse connects the shelf to the summit vane.",
+        "digest": "Read the vane from the inset brass point.",
+        "body": [
+          "The old observing post aligns with the centre of the eastern notch. The skyline dips towards the lake."
+        ],
+        "notes": [
+          "Station · R4"
+        ],
+        "required": true
+      },
+      {
+        "id": "ledger",
+        "title": "Return notes",
+        "eyebrow": "04 / Appendix",
+        "abstract": "A return path follows the grassy spur.",
+        "digest": "Leave the last cairn to your left.",
+        "body": [
+          "The path rejoins the first station beside the stone enclosure."
+        ],
+        "notes": [
+          "Notebook · leaf 32"
+        ],
+        "required": false
+      }
+    ]
+  }
+]
